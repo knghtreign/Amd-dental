@@ -1,0 +1,6 @@
+{
+  "name": "A&M Dental Station",
+  "description": "Advanced and compassionate dental care for adults and children at A&M Dental Station, Sector 70, Noida.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
