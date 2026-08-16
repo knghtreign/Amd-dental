@@ -1,91 +1,72 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, MessageSquare, Calendar, X } from 'lucide-react';
-import { CLINIC_INFO } from '../data/clinicData';
+import { Phone, Calendar, MessageSquare, ArrowUp } from 'lucide-react';
+import { CLINIC_INFO } from '../data/dentalData';
 
 interface FloatingContactButtonsProps {
   onOpenBooking: () => void;
 }
 
 export const FloatingContactButtons: React.FC<FloatingContactButtonsProps> = ({ onOpenBooking }) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [dismissedBanner, setDismissedBanner] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 250) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      setShowScrollTop(window.scrollY > 350);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  if (!isVisible) return null;
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleWhatsApp = () => {
+    const text = encodeURIComponent('Hello A&M Dental Station, I would like to inquire about booking a dental appointment.');
+    window.open(`https://wa.me/${CLINIC_INFO.whatsapp}?text=${text}`, '_blank');
+  };
 
   return (
     <>
-      {/* Desktop Floating Right Stack */}
-      <div className="fixed bottom-6 right-6 z-40 hidden md:flex flex-col gap-3 items-end animate-fadeIn">
-        {/* Floating WhatsApp Button */}
-        <a
-          href={`https://wa.me/${CLINIC_INFO.whatsappNumber}?text=${encodeURIComponent('Hello A&M Dental Station, I would like to book a dental appointment.')}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-2xl flex items-center gap-2 group border border-emerald-400/40 hover:scale-105 transition-all duration-300"
-          title="Chat on WhatsApp"
-          id="floating-whatsapp-desktop"
-        >
-          <MessageSquare className="w-5 h-5 text-white" />
-          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 ease-in-out whitespace-nowrap">
-            WhatsApp Appointment
-          </span>
-        </a>
+      {/* Floating Desktop / Tablet Action Buttons on bottom right */}
+      <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-3 pointer-events-none">
+        {/* Scroll To Top Button */}
+        {showScrollTop && (
+          <button
+            onClick={scrollToTop}
+            className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-md border border-[#D6DFDB] text-[#10201D] flex items-center justify-center shadow-lg hover:bg-white hover:scale-105 transition-all pointer-events-auto"
+            aria-label="Scroll to top of page"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </button>
+        )}
 
-        {/* Floating Call Button */}
-        <a
-          href={`tel:${CLINIC_INFO.phoneRaw}`}
-          className="px-4 py-3 rounded-full bg-[#0B192C] hover:bg-slate-800 text-amber-400 font-bold text-xs shadow-2xl flex items-center gap-2 group border border-amber-500/40 hover:scale-105 transition-all duration-300"
-          title="Call Clinic"
-          id="floating-call-desktop"
+        {/* WhatsApp Direct Chat Button */}
+        <button
+          onClick={handleWhatsApp}
+          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xl hover:scale-105 hover:bg-[#1EBE5D] transition-all pointer-events-auto"
+          aria-label="Chat on WhatsApp"
         >
-          <Phone className="w-5 h-5 text-amber-400" />
-          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 ease-in-out whitespace-nowrap">
-            Call 099999 70388
-          </span>
-        </a>
+          <MessageSquare className="w-6 h-6 fill-white" />
+        </button>
       </div>
 
-      {/* Mobile Floating Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-[#070F1E]/95 backdrop-blur-md border-t border-amber-500/30 p-2.5 px-4 flex items-center justify-between gap-2 shadow-2xl animate-slideUp">
+      {/* Sticky Mobile Bottom Bar (Call & Book Appointment) */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/95 backdrop-blur-md border-t border-[#D6DFDB] p-3 shadow-2xl flex items-center gap-2">
         <a
           href={`tel:${CLINIC_INFO.phoneRaw}`}
-          className="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 text-slate-100 font-bold text-xs flex items-center justify-center gap-1.5 border border-slate-700"
-          id="mobile-bottom-call-btn"
+          className="flex-1 py-3 rounded-xl border border-[#D6DFDB] bg-[#F7F9F7] text-[#10201D] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
         >
-          <Phone className="w-4 h-4 text-amber-400" />
-          <span>Call</span>
-        </a>
-
-        <a
-          href={`https://wa.me/${CLINIC_INFO.whatsappNumber}?text=${encodeURIComponent('Hello A&M Dental Station, I would like to book a dental appointment.')}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5"
-          id="mobile-bottom-whatsapp-btn"
-        >
-          <MessageSquare className="w-4 h-4" />
-          <span>WhatsApp</span>
+          <Phone className="w-4 h-4 text-[#193A34]" />
+          <span>Call Now</span>
         </a>
 
         <button
           onClick={onOpenBooking}
-          className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md"
-          id="mobile-bottom-book-btn"
+          className="flex-1 py-3 rounded-xl bg-[#10201D] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
         >
-          <Calendar className="w-4 h-4 text-slate-950" />
-          <span>Book</span>
+          <Calendar className="w-4 h-4 text-[#9A8B68]" />
+          <span>Book Visit</span>
         </button>
       </div>
     </>
